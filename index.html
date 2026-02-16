@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KR MODS - VIP MENU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CẤU HÌNH GIAO DIỆN --- */
+        :root {
+            --primary-color: #ff0000; /* Màu đỏ chủ đạo */
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 0, 0, 0.85);
+            --border-color: #ff0000;
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Chống copy text để giống app thật */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #2a0000 0%, #000000 100%);
+            color: var(--text-color);
+            font-family: 'Orbitron', sans-serif; /* Phông chữ vuông */
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Hiệu ứng nền ma trận mờ */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- MÀN HÌNH ĐĂNG NHẬP --- */
+        #login-screen {
+            z-index: 10;
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            box-shadow: 0 0 20px var(--primary-color);
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        /* Logo Sói Vẽ Bằng SVG */
+        .wolf-logo svg {
+            width: 120px;
+            height: 120px;
+            fill: var(--primary-color);
+            filter: drop-shadow(0 0 10px red);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            background: rgba(50, 0, 0, 0.5);
+            border: 1px solid var(--primary-color);
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 15px var(--primary-color);
+            background: rgba(80, 0, 0, 0.7);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: black;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 18px;
+            transition: 0.3s;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+
+        .btn-login:hover {
+            background: white;
+            box-shadow: 0 0 20px white;
+        }
+
+        .status-msg {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #ff4444;
+            min-height: 20px;
+        }
+
+        /* --- MENU CHÍNH --- */
+        #main-menu {
+            display: none; /* Ẩn mặc định */
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            flex-direction: column;
+        }
+
+        .header-bar {
+            padding: 15px;
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30, 0, 0, 1);
+        }
+
+        .user-info {
+            font-size: 12px;
+            color: #ccc;
+        }
+        
+        .live-stats {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .stat-box {
+            background: #222;
+            padding: 5px 8px;
+            border: 1px solid var(--primary-color);
+            color: #0f0; /* Màu xanh lá cho ping/fps */
+        }
+
+        .antiban-badge {
+            background: #00ff00;
+            color: black;
+            padding: 5px 10px;
+            font-weight: 900;
+            font-size: 12px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        /* Khung cuộn chức năng */
+        .features-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        /* Thanh cuộn đẹp */
+        .features-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        .features-container::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+        }
+
+        .feature-box {
+            background: rgba(20, 0, 0, 0.6);
+            border: 1px solid #444;
+            margin-bottom: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary-color);
+            transition: 0.3s;
+        }
+
+        .feature-box:hover {
+            background: rgba(50, 0, 0, 0.8);
+        }
+
+        .feature-name {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Nút gạt Toggle */
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            transform: skewX(-20deg);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Floating Menu Icon */
+        .floating-icon {
+            display: none;
+            position: fixed;
+            top: 20%;
+            left: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: 10px;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 0 10px var(--primary-color);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0% { filter: drop-shadow(0 0 5px red); }
+            50% { filter: drop-shadow(0 0 20px red); }
+            100% { filter: drop-shadow(0 0 5px red); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 2px;
+            padding: 16px;
+            position: fixed;
+            z-index: 99;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            border: 1px solid var(--primary-color);
+            font-size: 14px;
+        }
+
+        .toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+
+    <div id="login-screen">
+        <div class="wolf-logo">
+            <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                <path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0zM164.8 387.7c-9.3-4.5-16.7-12.7-20.7-22.3-4-9.6-3.8-20.4 0.6-29.8 4.4-9.4 12.3-16.7 22.1-20.4l82.6-31.2c5.9-2.2 12.3-2.2 18.2 0l82.6 31.2c9.8 3.7 17.7 11 22.1 20.4 4.4 9.4 4.6 20.2 0.6 29.8-4 9.6-11.4 17.8-20.7 22.3l-82.6 40.2c-2.9 1.4-6.1 2.1-9.3 2.1s-6.4-0.7-9.3-2.1l-82.6-40.2zM256 295.6l-57.8 21.8 57.8 28.1 57.8-28.1-57.8-21.8zM368.6 156.4L276 191.5c-6.1 2.3-12.7 2.3-18.8 0l-92.6-35.1c-16.3-6.2-25.1-24.1-19.8-40.8 5.3-16.7 22.5-26 39.5-21l85 25 85-25c17-5 34.2 4.3 39.5 21 5.3 16.7-3.5 34.6-19.8 40.8z"/> 
+                <path d="M128 256l-48 96h96l-48-96zm256 0l-48 96h96l-48-96z"/>
+            </svg>
+        </div>
+        <h1>KR MODS</h1>
+        <div class="input-group">
+            <input type="text" id="key-input" placeholder="NHẬP KEY ĐỂ KÍCH HOẠT">
+        </div>
+        <button class="btn-login" onclick="checkKey()">ĐĂNG NHẬP</button>
+        <div class="status-msg" id="status-msg"></div>
+    </div>
+
+    <div class="floating-icon" id="float-icon" onclick="toggleMenu()">
+        <i class="fa-solid fa-wolf-pack-battalion"></i>
+    </div>
+
+    <div id="main-menu">
+        <div class="header-bar">
+            <div class="user-info">
+                <i class="fa-solid fa-user-secret"></i> USER: VIP_MEMBER<br>
+                <i class="fa-solid fa-wifi"></i> TRẠNG THÁI: KẾT NỐI
+            </div>
+            <div class="live-stats">
+                <div class="stat-box">FPS: <span id="fps-counter">WELCOME</span></div>
+                <div class="stat-box">PING: <span id="ping-counter">WELCOME</span></div>
+            </div>
+            <div class="antiban-badge">
+                <i class="fa-solid fa-shield-halved"></i> ANTI-BAN-BYPASS
+            </div>
+        </div>
+
+        <div class="features-container" id="features-list">
+            </div>
+
+        <div style="padding:15px; text-align:center; font-size:10px; color:#555;">
+            DESIGNED BY KR MODS<br>VERSION 2.5.0
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Đã kích hoạt chức năng...</div>
+
+   <script>
+        /* --- DỮ LIỆU CẤU HÌNH --- */
+        
+        // 1. TẠO DANH SÁCH NHIỀU KEY Ở ĐÂY
+        const VALID_KEYS = [
+            "FREE30DAYBOYA", 
+            "1ANHE", 
+            "vip2026", 
+            "ADMINE12AAS",
+            "ILONMUCK1121",
+            "VIETNAMVODICH",
+       ];
+        
+        const featureList = [
+            "Aim Bot (Headshot)",
+            "Bullet Chase (Đạn Đuổi)",
+            "Burrow Underground (Độn Thổ)",
+            "Fly Hack (Bay)",
+            "Pull Enemy (Hút Địch)",
+            "Tele Kill (Tốc Biến)",
+            "Automatic Bullets",
+            "Aim Kill",
+            "Mod Skin VIP",
+            "Positioning (Định Vị)",
+            "Positioning Frame (Khung Kẻ Địch)",
+            "Sprint (Chạy Nhanh)",
+            "Super Sprint (Siêu Tốc Độ)"
+        ];
+
+        /* --- HỆ THỐNG ÂM THANH (MỚI) --- */
+        // Tạo âm thanh điện tử kỹ thuật số
+        function playBeep() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                // Loại âm thanh: square (vuông) nghe giống máy điện tử 8-bit
+                osc.type = 'square'; 
+                osc.frequency.setValueAtTime(1500, ctx.currentTime); // Tần số cao (1500Hz)
+                
+                // Hiệu ứng âm lượng (Fade out nhanh)
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.1);
+
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1); // Dừng sau 0.1 giây
+            } catch (e) {
+                console.log("Audio error: " + e);
+            }
+        }
+
+        /* --- XỬ LÝ LOGIC --- */
+
+        function checkKey() {
+            // Lấy key người dùng nhập vào
+            const input = document.getElementById('key-input').value; 
+            const status = document.getElementById('status-msg');
+            const btn = document.querySelector('.btn-login');
+
+            status.textContent = "ĐANG KẾT NỐI SERVER...";
+            status.style.color = "yellow";
+            
+            setTimeout(() => {
+                // Kiểm tra key trong danh sách
+                if (VALID_KEYS.includes(input)) { 
+                    
+                    status.textContent = "KEY HỢP LỆ! ĐANG TẢI DỮ LIỆU...";
+                    status.style.color = "#00ff00";
+                    btn.style.background = "#00ff00";
+                    
+                    // Kêu tít tít khi đăng nhập thành công
+                    playBeep();
+                    setTimeout(() => playBeep(), 150);
+
+                    setTimeout(() => {
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('float-icon').style.display = 'block';
+                        document.getElementById('main-menu').style.display = 'flex';
+                        initApp();
+                    }, 1500);
+                } else {
+                    status.textContent = "KEY SAI HOẶC ĐÃ HẾT HẠN!";
+                    status.style.color = "red";
+                    document.getElementById('login-screen').style.animation = "shake 0.5s";
+                    setTimeout(() => {
+                        document.getElementById('login-screen').style.animation = "";
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        function initApp() {
+            const container = document.getElementById('features-list');
+            
+            featureList.forEach((feature, index) => {
+                const box = document.createElement('div');
+                box.className = 'feature-box';
+                box.innerHTML = `
+                    <div class="feature-name">${feature}</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" onchange="toggleFeature('${feature}', this)">
+                        <span class="slider"></span>
+                    </label>
+                `;
+                container.appendChild(box);
+            });
+
+            setInterval(updateStats, 1000);
+        }
+
+        function toggleFeature(name, checkbox) {
+            // Kêu TÍT khi bật/tắt
+            playBeep();
+
+            if(checkbox.checked) {
+                showToast(`ĐÃ BẬT: ${name}`);
+            } else {
+                showToast(`ĐÃ TẮT: ${name}`);
+            }
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('main-menu');
+            if (menu.style.display === 'none') {
+                menu.style.display = 'flex';
+            } else {
+                menu.style.display = 'none';
+            }
+        }
+
+        function showToast(text) {
+            const x = document.getElementById("toast");
+            x.textContent = text;
+            x.className = "toast show";
+            setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+        }
+
+        function updateStats() {
+            const fps = Math.floor(Math.random() * (61 - 55) + 55);
+            document.getElementById('fps-counter').textContent = fps;
+
+            const ping = Math.floor(Math.random() * (40 - 15) + 15);
+            document.getElementById('ping-counter').textContent = ping;
+        }
+
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes shake {
+                0% { transform: translate(1px, 1px) rotate(0deg); }
+                10% { transform: translate(-1px, -2px) rotate(-1deg); }
+                20% { transform: translate(-3px, 0px) rotate(1deg); }
+                30% { transform: translate(3px, 2px) rotate(0deg); }
+                40% { transform: translate(1px, -1px) rotate(1deg); }
+                50% { transform: translate(-1px, 2px) rotate(-1deg); }
+                60% { transform: translate(-3px, 1px) rotate(0deg); }
+                70% { transform: translate(3px, 1px) rotate(-1deg); }
+                80% { transform: translate(-1px, -1px) rotate(1deg); }
+                90% { transform: translate(1px, 2px) rotate(0deg); }
+                100% { transform: translate(1px, -2px) rotate(-1deg); }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
